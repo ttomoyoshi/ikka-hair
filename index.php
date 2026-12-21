@@ -74,6 +74,8 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($config['seo_title']) ?></title>
 <meta name="description" content="<?= h($config['seo_description']) ?>">
+<?php if (! empty($config['google_site_verification'])): ?><meta name="google-site-verification" content="<?= h($config['google_site_verification']) ?>">
+<?php endif; ?>
 <link rel="canonical" href="<?= h($config['site_url']) ?>/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="<?= h($config['seo_title']) ?>">

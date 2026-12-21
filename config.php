@@ -12,6 +12,9 @@ return [
     // このホームページのURL（最後の / なし）
     'site_url' => 'https://ikka-hair.rowtech.jp',
 
+    // Google Search Console の所有者の確認（HTMLタグの content の値）
+    'google_site_verification' => 'JPWh3ejfXUyCWKdFtyR84BAu2DnxjutJv5GJk30wWkE',
+
     // 検索結果に出るタイトル・説明文
     'seo_title' => 'IKKA（イッカ）｜大分市大在の美容室・一対一のプライベートサロン',
     'seo_description' => '大分市大在（政所）の美容室IKKA（イッカ）。女性オーナーが一人で担当する、自宅兼店舗のマンツーマンサロンです。JR大在駅から車で約5分、駐車場あり。営業カレンダー・ご予約はこちら。',
