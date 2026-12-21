@@ -38,7 +38,13 @@ img { max-width: 100%; display: block; }
 
 /* トップ：左に写真、右にロゴと紹介 */
 .hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 560px; background: var(--paper); }
-.hero-photo { background: #d9d3c6 center / cover no-repeat; min-height: 320px; }
+.hero-photo { position: relative; overflow: hidden; background: #d9d3c6; min-height: 320px; }
+.hero-photo .slide { position: absolute; inset: 0; background: center / cover no-repeat; opacity: 0; transition: opacity 1.4s ease; }
+.hero-photo .slide.is-active { opacity: 1; }
+
+/* オーナーの写真（IKKAのこと） */
+.owner { margin: 0 0 24px; }
+.owner img { width: 100%; height: auto; }
 .hero-body { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 48px 40px; }
 .hero-logo { width: 120px; height: auto; margin-bottom: 18px; }
 .hero-name { font-size: 30px; letter-spacing: .35em; margin: 0 0 0 .35em; font-weight: 600; }
@@ -137,4 +143,4 @@ img { max-width: 100%; display: block; }
     font-size: 14px; letter-spacing: .08em; box-shadow: 0 6px 18px rgba(60,45,30,.25);
   }
 }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .hero-photo .slide { transition: none; } }

@@ -38,6 +38,9 @@ return [
     // このフォルダの images/ に置いた写真（前のホームページ localinfo のもの）。ファイルがなければ ReCarte の写真・ロゴを使う
     'hero_image' => 'images/hero.jpg',   // トップの左の大きい写真（店内のいす）
     'logo_image' => 'images/logo.jpg',   // ロゴ
+    'owner_image' => 'images/owner.jpg', // 「IKKAのこと」に出すオーナーの写真（ファイルがなければ出さない）
+    'owner_image_alt' => 'IKKAのオーナー 工藤 知子',
+    'slide_seconds' => 5,                // トップの写真が切り替わる間隔（秒）
 
     // 地図のピンの位置（緯度・経度）。住所だけだと「大在支所」に立ってしまうため、Googleマップの IKKA の位置を使う
     'map_lat' => 33.2348779,

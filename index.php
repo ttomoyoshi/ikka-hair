@@ -32,7 +32,12 @@ $localHero = ! empty($config['hero_image']) && is_file(__DIR__.'/'.$config['hero
 $localLogo = ! empty($config['logo_image']) && is_file(__DIR__.'/'.$config['logo_image']) ? $config['logo_image'] : null;
 $hero = $photos[0]['url'] ?? null;
 $heroSrc = $localHero ?? ($hero ? site_image($hero) : null);
-$gallery = $localHero ? $photos : array_slice($photos, 1);   // 下の写真の欄（トップに使った写真は出さない）
+// トップで自動で切り替える写真：images/hero.jpg → ReCarte の店内写真（最大6枚）
+$slides = array_values(array_filter(array_merge(
+    [$localHero],
+    array_map(fn (array $photo) => site_image($photo['url']), array_slice($photos, 0, 6)),
+)));
+$ownerImage = ! empty($config['owner_image']) && is_file(__DIR__.'/'.$config['owner_image']) ? $config['owner_image'] : null;
 $logo = $localLogo ?? ($site['logo_url'] ?? null);
 $absolute = fn (?string $path) => ($path && ! preg_match('#^https?://#', $path)) ? $config['site_url'].'/'.$path : $path;
 $telLink = 'tel:'.preg_replace('/[^0-9+]/', '', (string) $phone);
@@ -114,7 +119,11 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
 
 <main>
   <section class="hero">
-    <div class="hero-photo"<?php if ($heroSrc): ?> style="background-image:url('<?= h($heroSrc) ?>')"<?php endif; ?> role="img" aria-label="<?= h($name) ?>の店内"></div>
+    <div class="hero-photo" role="img" aria-label="<?= h($name) ?>の店内" data-seconds="<?= (int) ($config['slide_seconds'] ?? 5) ?>">
+      <?php foreach ($slides as $i => $src): ?>
+        <div class="slide<?= $i === 0 ? ' is-active' : '' ?>" style="background-image:url('<?= h($src) ?>')"></div>
+      <?php endforeach; ?>
+    </div>
     <div class="hero-body">
       <?php if ($logo): ?><img class="hero-logo" src="<?= h($logo) ?>" alt="<?= h($name) ?>" width="120" height="120"><?php endif; ?>
       <h1 class="hero-name"><?= h($name) ?></h1>
@@ -176,19 +185,11 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
     </div>
   </section>
 
-  <?php if ($gallery): ?>
-  <section class="sec sec-photos" aria-label="店内の写真">
-    <div class="photos">
-      <?php foreach (array_slice($gallery, 0, 6) as $photo): ?>
-        <figure><img src="<?= h(site_image($photo['url'], 800)) ?>" alt="<?= h($photo['caption'] ?: $name.'の店内') ?>" loading="lazy"><?php if (! empty($photo['caption'])): ?><figcaption><?= h($photo['caption']) ?></figcaption><?php endif; ?></figure>
-      <?php endforeach; ?>
-    </div>
-  </section>
-  <?php endif; ?>
 
   <section class="sec" id="about">
     <div class="card card-narrow">
       <h2 class="sec-title"><?= h($config['profile_title']) ?></h2>
+      <?php if ($ownerImage): ?><figure class="owner"><img src="<?= h($ownerImage) ?>" alt="<?= h($config['owner_image_alt'] ?? '') ?>" loading="lazy"></figure><?php endif; ?>
       <?php foreach ($config['profile'] as $paragraph): ?><p><?= h($paragraph) ?></p><?php endforeach; ?>
     </div>
   </section>
@@ -233,5 +234,19 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
 </footer>
 
 <a class="float-book" href="<?= h($bookingUrl) ?>"><?= $svg('calendar') ?>WEB予約</a>
+<script>
+// トップの写真を自動で切り替える（動きを減らす設定のときは切り替えない）
+(function () {
+  var box = document.querySelector('.hero-photo');
+  var slides = box ? box.querySelectorAll('.slide') : [];
+  if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var i = 0, wait = (parseInt(box.getAttribute('data-seconds'), 10) || 5) * 1000;
+  setInterval(function () {
+    slides[i].classList.remove('is-active');
+    i = (i + 1) % slides.length;
+    slides[i].classList.add('is-active');
+  }, wait);
+})();
+</script>
 </body>
 </html>
