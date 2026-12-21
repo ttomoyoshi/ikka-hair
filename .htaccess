@@ -1,0 +1,19 @@
+# 一覧表示を止める・設定と部品のファイルは見せない
+Options -Indexes
+<FilesMatch "^(config\.php|README\.md|\.gitignore)$">
+  Require all denied
+</FilesMatch>
+RedirectMatch 404 ^/lib/
+RedirectMatch 404 ^/cache/site\.json$
+
+# http で来たら https へ
+RewriteEngine On
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+# 写真・CSS はブラウザに1週間覚えてもらう
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/jpeg "access plus 7 days"
+  ExpiresByType text/css "access plus 7 days"
+</IfModule>
