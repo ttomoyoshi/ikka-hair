@@ -27,8 +27,14 @@ $accessNote = ($profile['access_note'] ?? null) ?: $fb['access_note'];
 $hours = $site['hours'] ?? [];
 $calendars = array_slice($site['calendars'] ?? [], 0, 2);   // 今月と来月
 $photos = $profile['photos'] ?? [];
+// トップの写真とロゴ：images/ に置いたものがあれば優先。なければ ReCarte の店内写真の1枚目・ロゴ
+$localHero = ! empty($config['hero_image']) && is_file(__DIR__.'/'.$config['hero_image']) ? $config['hero_image'] : null;
+$localLogo = ! empty($config['logo_image']) && is_file(__DIR__.'/'.$config['logo_image']) ? $config['logo_image'] : null;
 $hero = $photos[0]['url'] ?? null;
-$logo = $site['logo_url'] ?? null;
+$heroSrc = $localHero ?? ($hero ? site_image($hero) : null);
+$gallery = $localHero ? $photos : array_slice($photos, 1);   // 下の写真の欄（トップに使った写真は出さない）
+$logo = $localLogo ?? ($site['logo_url'] ?? null);
+$absolute = fn (?string $path) => ($path && ! preg_match('#^https?://#', $path)) ? $config['site_url'].'/'.$path : $path;
 $telLink = 'tel:'.preg_replace('/[^0-9+]/', '', (string) $phone);
 $lat = $config['map_lat'] ?? null;
 $lng = $config['map_lng'] ?? null;
@@ -54,8 +60,8 @@ $jsonLd = [
         'addressCountry' => 'JP',
     ],
     'geo' => ($lat && $lng) ? ['@type' => 'GeoCoordinates', 'latitude' => $lat, 'longitude' => $lng] : null,
-    'image' => $hero ? [$hero] : null,
-    'logo' => $logo,
+    'image' => $heroSrc ? [$absolute($heroSrc)] : null,
+    'logo' => $absolute($logo),
     'sameAs' => array_values(array_filter([$instagramUrl, $site['google_map_url'] ?? null, $bookingUrl])),
     'potentialAction' => ['@type' => 'ReserveAction', 'target' => $bookingUrl],
 ];
@@ -86,7 +92,7 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
 <meta property="og:title" content="<?= h($config['seo_title']) ?>">
 <meta property="og:description" content="<?= h($config['seo_description']) ?>">
 <meta property="og:url" content="<?= h($config['site_url']) ?>/">
-<?php if ($hero): ?><meta property="og:image" content="<?= h($config['site_url'].'/'.site_image($hero, 1200)) ?>">
+<?php if ($heroSrc): ?><meta property="og:image" content="<?= h($absolute($heroSrc)) ?>">
 <?php endif; ?>
 <meta name="twitter:card" content="summary_large_image">
 <?php if ($logo): ?><link rel="icon" href="<?= h($logo) ?>">
@@ -108,7 +114,7 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
 
 <main>
   <section class="hero">
-    <div class="hero-photo"<?php if ($hero): ?> style="background-image:url('<?= h(site_image($hero)) ?>')"<?php endif; ?> role="img" aria-label="<?= h($name) ?>の店内"></div>
+    <div class="hero-photo"<?php if ($heroSrc): ?> style="background-image:url('<?= h($heroSrc) ?>')"<?php endif; ?> role="img" aria-label="<?= h($name) ?>の店内"></div>
     <div class="hero-body">
       <?php if ($logo): ?><img class="hero-logo" src="<?= h($logo) ?>" alt="<?= h($name) ?>" width="120" height="120"><?php endif; ?>
       <h1 class="hero-name"><?= h($name) ?></h1>
@@ -170,10 +176,10 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
     </div>
   </section>
 
-  <?php if (count($photos) > 1): ?>
+  <?php if ($gallery): ?>
   <section class="sec sec-photos" aria-label="店内の写真">
     <div class="photos">
-      <?php foreach (array_slice($photos, 1, 6) as $photo): ?>
+      <?php foreach (array_slice($gallery, 0, 6) as $photo): ?>
         <figure><img src="<?= h(site_image($photo['url'], 800)) ?>" alt="<?= h($photo['caption'] ?: $name.'の店内') ?>" loading="lazy"><?php if (! empty($photo['caption'])): ?><figcaption><?= h($photo['caption']) ?></figcaption><?php endif; ?></figure>
       <?php endforeach; ?>
     </div>
