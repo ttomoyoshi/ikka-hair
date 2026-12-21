@@ -17,3 +17,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
   ExpiresByType image/jpeg "access plus 7 days"
   ExpiresByType text/css "access plus 7 days"
 </IfModule>
+
+# docs/ の資料（IKKA様向けの操作ガイドなど）は、URLを知っている人だけが見る。検索には出さない
+<FilesMatch "\.pdf$">
+  Header set X-Robots-Tag "noindex, nofollow"
+</FilesMatch>
