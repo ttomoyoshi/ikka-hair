@@ -30,7 +30,11 @@ $photos = $profile['photos'] ?? [];
 $hero = $photos[0]['url'] ?? null;
 $logo = $site['logo_url'] ?? null;
 $telLink = 'tel:'.preg_replace('/[^0-9+]/', '', (string) $phone);
-$mapQuery = rawurlencode($name.' '.$address);
+$lat = $config['map_lat'] ?? null;
+$lng = $config['map_lng'] ?? null;
+$mapPoint = ($lat && $lng) ? $lat.','.$lng : (string) $address;
+// 「Googleマップで開く」：お店のページ（ReCarte に登録したURL）があればそれ、なければピンの位置
+$mapOpenUrl = ($site['google_map_url'] ?? null) ?: 'https://www.google.com/maps/search/?api=1&query='.rawurlencode($mapPoint);
 $weekdays = ['日', '月', '火', '水', '木', '金', '土'];
 
 // 検索エンジン向けのお店の情報（構造化データ）
@@ -49,6 +53,7 @@ $jsonLd = [
         'streetAddress' => preg_replace('/^大分県大分市\s*/u', '', (string) $address),
         'addressCountry' => 'JP',
     ],
+    'geo' => ($lat && $lng) ? ['@type' => 'GeoCoordinates', 'latitude' => $lat, 'longitude' => $lng] : null,
     'image' => $hero ? [$hero] : null,
     'logo' => $logo,
     'sameAs' => array_values(array_filter([$instagramUrl, $site['google_map_url'] ?? null, $bookingUrl])),
@@ -199,13 +204,13 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
       <h2 class="sec-title">アクセス</h2>
       <div class="access">
         <dl class="facts">
-          <div><dt><?= $svg('pin') ?>住所</dt><dd>〒<?= h($postal) ?><br><?= h($address) ?><br><a href="https://www.google.com/maps/search/?api=1&amp;query=<?= $mapQuery ?>" target="_blank" rel="noopener">Googleマップで開く<?= $svg('arrow', 'ic ic-s') ?></a></dd></div>
+          <div><dt><?= $svg('pin') ?>住所</dt><dd>〒<?= h($postal) ?><br><?= h($address) ?><br><a href="<?= h($mapOpenUrl) ?>" target="_blank" rel="noopener">Googleマップで開く<?= $svg('arrow', 'ic ic-s') ?></a></dd></div>
           <div><dt><?= $svg('car') ?>アクセス</dt><dd><?= nl($accessNote) ?></dd></div>
           <?php if (! empty($profile['parking_note'])): ?><div><dt><?= $svg('car') ?>駐車場</dt><dd><?= nl($profile['parking_note']) ?></dd></div><?php endif; ?>
           <?php if (! empty($profile['payment_methods'])): ?><div><dt><?= $svg('clock') ?>お支払い</dt><dd><?= h(implode('・', $profile['payment_methods'])) ?><?php if (! empty($profile['payment_note'])): ?><br><span class="muted"><?= nl($profile['payment_note']) ?></span><?php endif; ?></dd></div><?php endif; ?>
           <div><dt><?= $svg('phone') ?>お電話</dt><dd><a href="<?= h($telLink) ?>"><?= h($phone) ?></a></dd></div>
         </dl>
-        <iframe class="map" src="https://maps.google.com/maps?q=<?= rawurlencode((string) $address) ?>&amp;z=16&amp;output=embed" title="<?= h($name) ?>の地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        <iframe class="map" src="https://maps.google.com/maps?q=<?= rawurlencode($mapPoint) ?>&amp;z=17&amp;output=embed" title="<?= h($name) ?>の地図" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
     </div>
   </section>
