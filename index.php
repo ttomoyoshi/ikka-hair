@@ -128,7 +128,7 @@ $svg = fn (string $key, string $class = 'ic') => '<svg class="'.$class.'" viewBo
       <?php if ($logo): ?><img class="hero-logo" src="<?= h($logo) ?>" alt="<?= h($name) ?>" width="120" height="120"><?php endif; ?>
       <h1 class="hero-name"><?= h($name) ?></h1>
       <p class="hero-sub"><?= h($kana) ?>｜大分市大在の美容室</p>
-      <p class="hero-lead"><?= nl($config['lead']) ?></p>
+      <p class="hero-lead"><?= phrases($config['lead']) ?></p>
       <ul class="hero-info">
         <li><?= $svg('phone') ?><a href="<?= h($telLink) ?>"><?= h($phone) ?></a></li>
         <li><?= $svg('pin') ?><span><?= h($address) ?></span></li>

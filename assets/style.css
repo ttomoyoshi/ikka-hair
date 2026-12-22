@@ -51,6 +51,7 @@ img { max-width: 100%; display: block; }
 .hero-name { font-size: 30px; letter-spacing: .35em; margin: 0 0 0 .35em; font-weight: 600; }
 .hero-sub { margin: 2px 0 22px; color: var(--muted); font-size: 12.5px; letter-spacing: .12em; }
 .hero-lead { max-width: 30em; margin: 0 0 22px; font-size: 14px; }
+.ph { display: inline-block; }   /* 「、」「。」の後ろでだけ折り返す */
 .hero-info { list-style: none; padding: 0; margin: 0 0 26px; font-size: 14px; }
 .hero-info li { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .hero-info a { color: var(--ink); text-decoration: none; }
@@ -125,7 +126,7 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 760px) {
   body { font-size: 14px; }
-  .nav nav { gap: 2px 16px; padding: 10px 12px; font-size: 12px; }
+  .nav { display: none; }   /* スマホは上のメニューを出さない（下に「WEB予約」のボタンがあるため） */
   .hero { grid-template-columns: 1fr; min-height: 0; }
   .hero-photo { min-height: 62vw; }
   .hero-body { padding: 36px 22px 40px; }

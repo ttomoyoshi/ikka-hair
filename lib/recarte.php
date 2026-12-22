@@ -111,3 +111,20 @@ function nl(?string $text): string
 {
     return nl2br(h($text), false);
 }
+
+/*
+ * 日本語の文章を「、」「。」の後ろでだけ折り返すようにする（スマホで「プライベートサロ／ンです。」のように言葉の途中で切れないように）。
+ * 「/」を書いたところでも折り返せる。区切りごとに <span class="ph"> で包む。1つの区切りが1行より長いときは、その中で折り返す。改行はそのまま <br>。
+ */
+function phrases(?string $text): string
+{
+    $lines = preg_split('/\R/u', (string) $text) ?: [];
+    $out = [];
+    foreach ($lines as $line) {
+        // 「/」を書いたところでも折り返せる（「/」は画面には出ない）
+        $parts = preg_split('#/|(?<=[、。！？])#u', $line, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $out[] = implode('', array_map(fn (string $part): string => '<span class="ph">'.h($part).'</span>', $parts));
+    }
+
+    return implode('<br>', $out);
+}
